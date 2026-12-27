@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "KISS DNS",
+  "short_name": "KISS DNS",
+  "description": "Privacy-focused DNS dashboard and resolver diagnostics.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c121d",
+  "theme_color": "#0c121d",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
