@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0c121d">
+  <meta name="description" content="KISS DNS privacy-focused DNS dashboard and resolver diagnostics.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <title>KISS DNS</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0c121d;--panel:#121d2a;--panel2:#172432;--line:#263747;--text:#eef5f3;--muted:#9aadb6;--mint:#37d2a0;--amber:#f3c969}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 420px at 50% -180px,#1a3b39 0%,transparent 70%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+    .wrap{max-width:760px;margin:auto;padding:22px 17px 44px}.top{display:flex;align-items:center;gap:12px;margin:10px 0 28px}.logo{width:45px;height:45px}.brand{font-size:20px;font-weight:800;letter-spacing:.04em}.sub{font-size:11px;color:var(--mint);letter-spacing:.13em}
+    .pill{margin-left:auto;border:1px solid #285b4e;color:var(--mint);border-radius:99px;padding:5px 10px;font-size:11px;font-weight:700}
+    .hero,.card{background:linear-gradient(145deg,#142331,#101a26);border:1px solid var(--line);border-radius:20px;padding:21px;margin:14px 0;box-shadow:0 12px 32px #0002}
+    .hero{text-align:center;padding:27px 20px}.shield{font-size:38px;color:var(--mint)}h1{font-size:25px;margin:7px 0 3px}.muted{color:var(--muted)}.status{display:inline-flex;align-items:center;gap:8px;margin:15px 0 2px;border:1px solid #765c2b;color:var(--amber);border-radius:99px;padding:7px 12px;font-size:12px}
+    .dot{width:7px;height:7px;background:var(--amber);border-radius:50%}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.metric{background:#0d1722;border:1px solid var(--line);border-radius:14px;padding:14px}.metric small{display:block;color:var(--muted);font-size:11px;letter-spacing:.08em}.metric strong{display:block;margin-top:5px;font-size:15px}
+    h2{font-size:16px;margin:0 0 12px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #263747}.row:last-child{border:0}.row span:first-child{color:var(--muted)}
+    button{border:0;border-radius:12px;background:var(--mint);color:#06251c;font-weight:800;padding:13px 17px;font-size:14px;cursor:pointer;width:100%;margin-top:12px}button:disabled{opacity:.6;cursor:wait}
+    .notice{font-size:12px;color:var(--muted);background:#0d1722;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:13px}
+    .result{margin-top:12px;padding:12px;border-radius:12px;background:#0d1722;border:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}.ok{color:var(--mint)}.bad{color:#ff9b9b}
+    footer{text-align:center;color:#718590;font-size:11px;padding:18px}
+    @media(max-width:430px){.grid{grid-template-columns:1fr 1fr}.wrap{padding:17px 13px 35px}.hero{padding:23px 15px}}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <img class="logo" src="./icon.svg" alt="">
+    <div><div class="brand">KISS DNS</div><div class="sub">PRIVACY • SECURITY • CONTROL</div></div>
+    <div class="pill">WEB EDITION</div>
+  </header>
+
+  <section class="hero">
+    <div class="shield">◈</div>
+    <h1>DNS control centre</h1>
+    <div class="muted">Resolver diagnostics and project dashboard</div>
+    <div class="status"><i class="dot"></i><span id="protection">Web dashboard only</span></div>
+    <p class="muted" style="font-size:12px;margin:12px 0 0">This website does not create a phone-wide VPN connection.</p>
+  </section>
+
+  <section class="grid" aria-label="Service information">
+    <div class="metric"><small>DNS PROVIDER</small><strong>Cloudflare DoH</strong></div>
+    <div class="metric"><small>ANDROID VPN</small><strong id="vpnState">Not connected</strong></div>
+  </section>
+
+  <section class="card">
+    <h2>Resolver diagnostics</h2>
+    <div class="row"><span>Test domain</span><strong>example.com</strong></div>
+    <div class="row"><span>Resolver endpoint</span><strong>Cloudflare</strong></div>
+    <button id="testButton" type="button">Test DNS resolver</button>
+    <div id="testResult" class="result" role="status" aria-live="polite">No test has been run.</div>
+    <div class="notice">Running this test sends a DNS lookup for example.com to Cloudflare. It checks resolver reachability only; it does not route other apps' DNS traffic through KISS DNS.</div>
+  </section>
+
+  <section class="card">
+    <h2>Protection status</h2>
+    <div class="row"><span>Website installed</span><strong id="installState">Checking…</strong></div>
+    <div class="row"><span>Native VPN engine</span><strong>Not yet integrated</strong></div>
+    <div class="row"><span>Device-wide DNS</span><strong>Not active</strong></div>
+    <button id="installButton" type="button" hidden>Install KISS DNS</button>
+  </section>
+
+  <section class="card">
+    <h2>Project roadmap</h2>
+    <div class="row"><span>Installable web dashboard</span><strong class="ok">MVP</strong></div>
+    <div class="row"><span>Native Android VPN</span><strong>Planned</strong></div>
+    <div class="row"><span>DNS filtering and cache</span><strong>Planned</strong></div>
+  </section>
+  <footer>KISS DNS • Built with a privacy-first approach</footer>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  let installPrompt = null;
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  $('installState').textContent = standalone ? 'Installed' : 'Available';
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault(); installPrompt = event; $('installButton').hidden = false;
+  });
+  $('installButton').addEventListener('click', async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; $('installButton').hidden = true;
+  });
+  $('testButton').addEventListener('click', async () => {
+    const button = $('testButton'), output = $('testResult');
+    button.disabled = true; button.textContent = 'Testing…'; output.textContent = 'Contacting Cloudflare DNS-over-HTTPS…';
+    try {
+      const url = 'https://cloudflare-dns.com/dns-query?name=example.com&type=A';
+      const response = await fetch(url, {headers:{accept:'application/dns-json'},cache:'no-store'});
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const data = await response.json();
+      if (data.Status !== 0) throw new Error('DNS response status ' + data.Status);
+      output.innerHTML = '<span class="ok">Resolver reachable.</span> DNS response received for example.com.';
+    } catch (error) {
+      output.innerHTML = '<span class="bad">Test failed:</span> ' + String(error.message || error) + '. Network restrictions or connectivity may be responsible.';
+    } finally { button.disabled = false; button.textContent = 'Test DNS resolver'; }
+  });
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+  }
+</script>
+</body>
+</html>
